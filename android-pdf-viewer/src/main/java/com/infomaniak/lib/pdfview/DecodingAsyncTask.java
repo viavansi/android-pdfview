@@ -1,12 +1,14 @@
-/**
- * Copyright 2016 Bartosz Schiller
- * <p/>
+/*
+ * Infomaniak PDF Viewer - Android
+ * Copyright (C) 2016 Bartosz Schiller
+ * Copyright (C) 2025 Infomaniak Network SA
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * <p/>
- * http://www.apache.org/licenses/LICENSE-2.0
- * <p/>
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -15,9 +17,11 @@
  */
 package com.infomaniak.lib.pdfview;
 
+import android.content.Context;
 import android.os.AsyncTask;
 
 import com.infomaniak.lib.pdfview.source.DocumentSource;
+import com.infomaniak.lib.pdfview.util.FitPolicy;
 import com.shockwave.pdfium.PdfDocument;
 import com.shockwave.pdfium.PdfiumCore;
 import com.shockwave.pdfium.util.Size;
@@ -29,6 +33,15 @@ class DecodingAsyncTask extends AsyncTask<Void, Void, Throwable> {
     private boolean cancelled;
 
     private WeakReference<PDFView> pdfViewReference;
+    private WeakReference<Context> contextReference;
+
+    private int pageSeparatorSpacing;
+    private int startSpacing;
+    private int endSpacing;
+    private boolean isAutoSpacingEnabled;
+    private boolean isSwipeVertical;
+    private boolean isFitEachPage;
+    private FitPolicy pageFitPolicy;
 
     private PdfiumCore pdfiumCore;
     private String password;
@@ -38,11 +51,21 @@ class DecodingAsyncTask extends AsyncTask<Void, Void, Throwable> {
 
     DecodingAsyncTask(DocumentSource docSource, String password, int[] userPages, PDFView pdfView, PdfiumCore pdfiumCore) {
         this.docSource = docSource;
-        this.userPages = userPages;
-        this.cancelled = false;
-        this.pdfViewReference = new WeakReference<>(pdfView);
         this.password = password;
+        this.userPages = userPages;
         this.pdfiumCore = pdfiumCore;
+        cancelled = false;
+
+        pdfViewReference = new WeakReference<>(pdfView);
+        contextReference = new WeakReference<>(pdfView.getContext());
+
+        pageSeparatorSpacing = pdfView.getPageSeparatorSpacing();
+        startSpacing = pdfView.getStartSpacing();
+        endSpacing = pdfView.getEndSpacing();
+        isAutoSpacingEnabled = pdfView.isAutoSpacingEnabled();
+        isSwipeVertical = pdfView.isSwipeVertical();
+        isFitEachPage = pdfView.isFitEachPage();
+        pageFitPolicy = pdfView.getPageFitPolicy();
     }
 
     @Override
@@ -50,24 +73,26 @@ class DecodingAsyncTask extends AsyncTask<Void, Void, Throwable> {
         try {
             PDFView pdfView = pdfViewReference.get();
             if (pdfView != null) {
-                PdfDocument pdfDocument = docSource.createDocument(pdfView.getContext(), pdfiumCore, password);
+                PdfDocument pdfDocument = docSource.createDocument(contextReference.get(), pdfiumCore, password);
                 PDFSpacing pdfSpacing = new PDFSpacing(
-                        pdfView.getPageSeparatorSpacing(),
-                        pdfView.getStartSpacing(),
-                        pdfView.getEndSpacing(),
-                        pdfView.isAutoSpacingEnabled()
+                        pageSeparatorSpacing,
+                        startSpacing,
+                        endSpacing,
+                        isAutoSpacingEnabled
                 );
                 DisplayOptions displayOptions = new DisplayOptions(
-                        pdfView.isSwipeVertical(),
+                        isSwipeVertical,
                         pdfSpacing,
-                        pdfView.isFitEachPage(),
+                        isFitEachPage,
                         getViewSize(pdfView),
-                        pdfView.getPageFitPolicy());
+                        pageFitPolicy
+                );
                 pdfFile = new PdfFile(
                         pdfiumCore,
                         pdfDocument,
                         userPages,
-                        displayOptions);
+                        displayOptions
+                );
                 return null;
             } else {
                 return new NullPointerException("pdfView == null");
