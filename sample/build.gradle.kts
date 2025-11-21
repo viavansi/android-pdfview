@@ -13,15 +13,16 @@ repositories {
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.kapt") version "2.0.21"
-    id("org.jetbrains.kotlin.android") version "2.0.21"
+
+    alias(libs.plugins.kotlinAndroid)
+    alias(libs.plugins.kapt)
 }
 
-val libMinSdk: Int = 21
-val libCompileSdk: Int = 34
-val libTargetSdk: Int = 34
-val javaVersion: JavaVersion = JavaVersion.VERSION_1_8
-val versionName: String = "3.2.12"
+val libMinSdk: Int by rootProject.extra
+val libCompileSdk: Int by rootProject.extra
+val libTargetSdk: Int by rootProject.extra
+val javaVersion: JavaVersion by rootProject.extra
+val libVersionName: String by rootProject.extra
 
 android {
     namespace = "com.infomaniak.lib.pdfview.sample"
@@ -46,10 +47,10 @@ android {
 dependencies {
     implementation(project(":android-pdf-viewer"))
 
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("com.github.infomaniak:pdfiumandroid:1.9.6")
+    implementation(libs.activity.ktx)
+    implementation(libs.appcompat)
+    implementation(libs.material)
+    implementation(libs.pdfium)
 
-    annotationProcessor("org.androidannotations:androidannotations:4.8.0")
+    annotationProcessor(libs.androidannotations)
 }
